@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House of Aabha - Inventory & Sales Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #5d5d5d;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab-button {
+            padding: 10px 15px;
+            cursor: pointer;
+            border: none;
+            background-color: #eee;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+        .tab-button.active {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        .tab-content {
+            display: none;
+            padding-top: 10px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: calc(100% - 22px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button[type="submit"] {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        /* Table Styling */
+        #inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        #inventory-table th, #inventory-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        #inventory-table th {
+            background-color: #007bff;
+            color: white;
+        }
+        .alert {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>House of Aabha - Inventory & Sales Tracker</h1>
+
+    <div class="tabs">
+        <button class="tab-button active" onclick="switchTab('inventory-tab')">📦 Inventory</button>
+        <button class="tab-button" onclick="switchTab('purchase-tab')">💰 Purchase Entry</button>
+        <button class="tab-button" onclick="switchTab('sales-tab')">📈 Sales Entry</button>
+    </div>
+
+    <div id="inventory-tab" class="tab-content active">
+        <h2>কাঁচামাল ইনভেন্টরি রিপোর্ট (Raw Materials Inventory)</h2>
+        <table id="inventory-table">
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Unit</th>
+                    <th>Current Stock</th>
+                    <th>Avg Cost per Unit</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+
+    <div id="purchase-tab" class="tab-content">
+        <h2>কাঁচামাল কেনা রেকর্ড (Purchase Entry)</h2>
+        <form id="purchase-form">
+            <div class="form-group">
+                <label for="p-date">Date:</label>
+                <input type="date" id="p-date" required>
+            </div>
+            <div class="form-group">
+                <label for="p-item">Item Name (New/Existing):</label>
+                <input type="text" id="p-item" list="rm-list" required>
+                <datalist id="rm-list"></datalist>
+            </div>
+            <div class="form-group">
+                <label for="p-unit">Unit (e.g., gm, pc):</label>
+                <input type="text" id="p-unit" required>
+            </div>
+            <div class="form-group">
+                <label for="p-qty">Quantity Purchased:</label>
+                <input type="number" id="p-qty" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="p-price">Unit Price (per unit):</label>
+                <input type="number" id="p-price" step="0.01" min="0" required>
+            </div>
+             <div class="form-group">
+                <label for="p-tax">Tax/Shipping Cost (Total):</label>
+                <input type="number" id="p-tax" step="0.01" value="0">
+            </div>
+            <div id="p-message" class="alert" style="display:none;"></div>
+            <button type="submit">💰 Add Purchase</button>
+        </form>
+    </div>
+
+    <div id="sales-tab" class="tab-content">
+        <h2>বিক্রি রেকর্ড (Sales Entry)</h2>
+        <form id="sales-form">
+            <div class="form-group">
+                <label for="s-date">Date:</label>
+                <input type="date" id="s-date" required>
+            </div>
+            <div class="form-group">
+                <label for="s-invoice">Invoice No. (ABHA-XXXX):</label>
+                <input type="text" id="s-invoice" placeholder="ABHA-0001" required>
+            </div>
+            <div class="form-group">
+                <label for="s-product">Product Name (Dropdown):</label>
+                <select id="s-product" required>
+                    <option value="">-- Select Product --</option>
+                    </select>
+            </div>
+            <div class="form-group">
+                <label for="s-qty">Quantity Sold:</label>
+                <input type="number" id="s-qty" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="s-price">Selling Price (Total):</label>
+                <input type="number" id="s-price" step="0.01" min="0" required>
+            </div>
+            <div id="s-message" class="alert" style="display:none;"></div>
+            <button type="submit">📈 Record Sale</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Global Data Structures - LocalStorage Key
+    const LS_KEY = 'house_of_aabha_data';
+    
+    // Default Data Initialization
+    let RM_INVENTORY = [];
+    let PURCHASE_LOG = [];
+    let SALES_LOG = [];
+
+    // Product Recipes (Fixed Data for Raw Material Consumption Logic)
+    // Utpadoner shomoy koto kanchamal lage, tar hishab
+    const RECIPES = {
+        "Candle": [
+            { item: "SOYWAX", qty: 200, unit: "gm" },
+            { item: "Wick", qty: 1, unit: "pc" }
+        ],
+        "Soap": [
+            { item: "SOAP_BASE", qty: 500, unit: "gm" }
+        ]
+    };
+
+    // --- Utility Functions ---
+
+    function saveData() {
+        localStorage.setItem(LS_KEY, JSON.stringify({ RM_INVENTORY, PURCHASE_LOG, SALES_LOG }));
+    }
+
+    function loadData() {
+        const data = localStorage.getItem(LS_KEY);
+        if (data) {
+            const parsed = JSON.parse(data);
+            RM_INVENTORY = parsed.RM_INVENTORY || [];
+            PURCHASE_LOG = parsed.PURCHASE_LOG || [];
+            SALES_LOG = parsed.SALES_LOG || [];
+        } else {
+            // Initial data structure for first load
+            RM_INVENTORY = [
+                { name: "SOYWAX", unit: "gm", stock: 0, avgCost: 0 },
+                { name: "Wick", unit: "pc", stock: 0, avgCost: 0 },
+                { name: "SOAP_BASE", unit: "gm", stock: 0, avgCost: 0 }
+            ];
+            saveData();
+        }
+    }
+
+    function displayMessage(id, message, type) {
+        const el = document.getElementById(id);
+        el.textContent = message;
+        el.className = `alert alert-${type}`;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 5000);
+    }
+
+    function populateProductDropdown() {
+        const select = document.getElementById('s-product');
+        for (const product in RECIPES) {
+            const option = document.createElement('option');
+            option.value = product;
+            option.textContent = product;
+            select.appendChild(option);
+        }
+    }
+
+    function populateRMDataList() {
+        const datalist = document.getElementById('rm-list');
+        datalist.innerHTML = '';
+        RM_INVENTORY.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.name;
+            datalist.appendChild(option);
+        });
+    }
+
+    // --- Tab Switching Logic ---
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        document.querySelector(`.tab-button[onclick*='${tabId}']`).classList.add('active');
+        
+        // Render inventory when switching to the inventory tab
+        if (tabId === 'inventory-tab') {
+            renderInventory();
+        }
+    }
+
+    // --- Inventory Calculation & Rendering ---
+
+    function calculateInventory() {
+        // Step 1: Reset Stock and Avg Cost based on Purchase Log
+        const currentInventory = {};
+
+        // 1a: Initialize and calculate from Purchase Log (Total In & Avg Cost)
+        PURCHASE_LOG.forEach(purchase => {
+            const name = purchase.item;
+            const qty = parseFloat(purchase.qty);
+            const totalCost = parseFloat(purchase.totalCost);
+            const unit = purchase.unit;
+
+            if (!currentInventory[name]) {
+                currentInventory[name] = { name, unit, stock: 0, totalValue: 0, avgCost: 0 };
+            }
+            
+            const oldStock = currentInventory[name].stock;
+            const oldTotalValue = currentInventory[name].totalValue;
+            
+            currentInventory[name].stock = oldStock + qty;
+            currentInventory[name].totalValue = oldTotalValue + totalCost;
+            
+            if (currentInventory[name].stock > 0) {
+                 currentInventory[name].avgCost = currentInventory[name].totalValue / currentInventory[name].stock;
+            } else {
+                 currentInventory[name].avgCost = 0;
+            }
+        });
+
+        // 1b: Ensure initial RM_INVENTORY items (even with 0 stock) are present
+        RM_INVENTORY.forEach(item => {
+            if (!currentInventory[item.name]) {
+                currentInventory[item.name] = { name: item.name, unit: item.unit, stock: 0, totalValue: 0, avgCost: 0 };
+            }
+        });
+        
+        // Step 2: Subtract stock from Sales Log (Total Out)
+        SALES_LOG.forEach(sale => {
+            const product = sale.product;
+            const qtySold = parseFloat(sale.qty);
+
+            if (RECIPES[product]) {
+                RECIPES[product].forEach(recipeItem => {
+                    const rmName = recipeItem.item;
+                    const rmQty = recipeItem.qty * qtySold;
+                    
+                    if (currentInventory[rmName]) {
+                        currentInventory[rmName].stock -= rmQty;
+                    }
+                });
+            }
+        });
+        
+        // Step 3: Update and save the global RM_INVENTORY
+        RM_INVENTORY = Object.values(currentInventory).map(item => ({
+            name: item.name,
+            unit: item.unit,
+            stock: parseFloat(item.stock.toFixed(2)),
+            avgCost: parseFloat(item.avgCost.toFixed(4)),
+        }));
+
+        saveData();
+        return RM_INVENTORY;
+    }
+
+    function renderInventory() {
+        const inventoryData = calculateInventory(); // Calculate and get the updated data
+        const tbody = document.querySelector('#inventory-table tbody');
+        tbody.innerHTML = '';
+
+        inventoryData.sort((a, b) => a.name.localeCompare(b.name));
+
+        inventoryData.forEach(item => {
+            const row = tbody.insertRow();
+            row.insertCell().textContent = item.name;
+            row.insertCell().textContent = item.unit;
+            row.insertCell().textContent = item.stock.toLocaleString();
+            row.insertCell().textContent = `₹ ${item.avgCost.toFixed(4)}`;
+            
+            if (item.stock < 0) {
+                row.style.backgroundColor = '#f8d7da'; // Highlight negative stock
+            }
+        });
+
+        populateRMDataList(); // Update the datalist for purchase form
+    }
+
+    // --- Purchase Handler ---
+
+    document.getElementById('purchase-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const date = document.getElementById('p-date').value;
+        const item = document.getElementById('p-item').value.trim().toUpperCase();
+        const unit = document.getElementById('p-unit').value.trim();
+        const qty = parseFloat(document.getElementById('p-qty').value);
+        const unitPrice = parseFloat(document.getElementById('p-price').value);
+        const taxShipping = parseFloat(document.getElementById('p-tax').value) || 0;
+        
+        if (!item || isNaN(qty) || isNaN(unitPrice)) {
+            displayMessage('p-message', 'Please fill all required fields correctly.', 'error');
+            return;
+        }
+
+        const totalItemCost = qty * unitPrice;
+        const grandTotalCost = totalItemCost + taxShipping;
+        const effectiveUnitPrice = grandTotalCost / qty;
+
+        // Add to log
+        PURCHASE_LOG.push({
+            date,
+            item,
+            unit,
+            qty,
+            unitPrice: effectiveUnitPrice, // Store the effective cost
+            totalItemCost: totalItemCost,
+            taxShipping: taxShipping,
+            totalCost: grandTotalCost
+        });
+        
+        // Recalculate and render the inventory globally
+        calculateInventory();
+        
+        displayMessage('p-message', `Purchase of ${qty} ${unit} of ${item} recorded successfully!`, 'success');
+        document.getElementById('purchase-form').reset();
+    });
+
+    // --- Sales Handler ---
+
+    document.getElementById('sales-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const date = document.getElementById('s-date').value;
+        const invoiceNo = document.getElementById('s-invoice').value.trim();
+        const product = document.getElementById('s-product').value;
+        const qty = parseFloat(document.getElementById('s-qty').value);
+        const sellingPrice = parseFloat(document.getElementById('s-price').value);
+
+        if (!product || isNaN(qty)) {
+            displayMessage('s-message', 'Please select a product and quantity.', 'error');
+            return;
+        }
+
+        const recipes = RECIPES[product];
+        if (!recipes) {
+            displayMessage('s-message', 'Recipe not found for this product.', 'error');
+            return;
+        }
+        
+        // 1. Check for sufficient stock before recording sale
+        const currentStock = {};
+        RM_INVENTORY.forEach(item => { currentStock[item.name] = item.stock; });
+
+        let stockOK = true;
+        recipes.forEach(recipeItem => {
+            const requiredQty = recipeItem.qty * qty;
+            if (currentStock[recipeItem.item] < requiredQty) {
+                displayMessage('s-message', `❌ Low Stock: ${recipeItem.item}-এর জন্য ${requiredQty} ${recipeItem.unit} দরকার, কিন্তু আছে মাত্র ${currentStock[recipeItem.item]} ${recipeItem.unit}.`, 'error');
+                stockOK = false;
+            }
+        });
+
+        if (!stockOK) return;
+
+        // 2. Record the sale
+        SALES_LOG.push({
+            date,
+            invoiceNo,
+            product,
+            qty,
+            sellingPrice,
+            costOfGoodsSold: 0 // Will be calculated dynamically in Inventory/Report views
+        });
+
+        // 3. Recalculate and update stock (stock will be reduced by calculateInventory)
+        calculateInventory();
+        
+        displayMessage('s-message', `Sale of ${qty} ${product} recorded successfully! Inventory updated.`, 'success');
+        document.getElementById('sales-form').reset();
+    });
+
+    // --- Initialization ---
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadData();
+        populateProductDropdown();
+        renderInventory();
+        switchTab('inventory-tab'); // Start on the Inventory tab
+    });
+
+</script>
+</body>
+</html>
